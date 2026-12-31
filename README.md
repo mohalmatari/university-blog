@@ -74,15 +74,16 @@ All endpoints are prefixed with `/api`. Protected endpoints require a `Authoriza
 | PUT    | `/users/{id}`               |  ✔  | Update a user                       |
 | DELETE | `/users/{id}`               |  ✔  | Delete a user                       |
 | POST   | `/posts`                    |  ✔  | Create a post (author = logged-in user) |
-| GET    | `/posts?page=&size=&sort=`  |  ✔  | List posts (paginated)              |
-| GET    | `/posts/{id}`               |  ✔  | Get a post by id                    |
+| GET    | `/posts?page=&size=&sort=`  |  –  | List posts (paginated)              |
+| GET    | `/posts/{id}`               |  –  | Get a post by id                    |
 | PUT    | `/posts/{id}`               |  ✔  | Update a post (owner or admin only) |
 | DELETE | `/posts/{id}`               |  ✔  | Delete a post (owner or admin only) |
 | POST   | `/comments?postId=`         |  ✔  | Comment on a post (author = logged-in user) |
-| GET    | `/comments/post/{postId}`   |  ✔  | List comments on a post (paginated) |
+| GET    | `/comments/post/{postId}`   |  –  | List comments on a post (paginated) |
 | GET    | `/comments/user/{userId}`   |  ✔  | List comments by a user             |
 | GET    | `/comments/{id}`            |  ✔  | Get a comment by id                 |
-| DELETE | `/comments/{id}`            |  ✔  | Delete a comment (owner or admin only) |
+| DELETE | `/comments/{id}`            |  ✔  | Delete a comment (comment owner, post owner or admin) |
+
 
 Full interactive documentation (request/response schemas, try-it-out) is available via Swagger UI once the app is running — see below.
 

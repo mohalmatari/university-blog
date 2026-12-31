@@ -53,8 +53,10 @@ public class GlobalExceptionHandler {
         String rootMessage = ex.getRootCause() != null ? ex.getRootCause().getMessage() : "";
 
         String message;
-        if (rootMessage.contains("foreign key constraint")) {
-            message = "Cannot delete this record because it is referenced by other data (e.g., existing posts)";
+        if (rootMessage.contains("delete on table \"posts\"")) {
+            message = "This post has comments. Delete the comments first.";
+        } else if (rootMessage.contains("foreign key constraint")) {
+            message = "Cannot delete this yet because other data depends on it. Delete its comments or posts first.";
         } else if (rootMessage.contains("unique constraint")) {
             message = "Username or email already exists";
         } else {

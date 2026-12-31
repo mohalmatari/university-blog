@@ -186,11 +186,15 @@ class CommentServiceTest {
     }
 
     @Test
-    @DisplayName("deleteComment rejects a user who is neither the owner nor an admin")
+    @DisplayName("deleteComment rejects a user who is not the comment owner, post owner or an admin")
     void deleteComment_byOtherUser_throwsAccessDenied() {
         User owner = user(1L, "mohammed", User.Role.USER);
         User stranger = user(2L, "someone_else", User.Role.USER);
-        Comment existing = commentOwnedBy(10L, owner, postWithId(5L));
+
+        Post post = postWithId(5L);
+        post.setAuthor(user(4L, "post_owner", User.Role.USER));
+        Comment existing = commentOwnedBy(10L, owner, post);
+
         when(commentRepository.findById(10L)).thenReturn(Optional.of(existing));
         when(securityUtils.getCurrentUser()).thenReturn(stranger);
 
@@ -199,6 +203,23 @@ class CommentServiceTest {
         // The most important check: nothing was deleted.
         verify(commentRepository, never()).deleteById(any());
     }
+
+    @Test
+    @DisplayName("deleteComment lets the post owner delete a comment on their post")
+    void deleteComment_byPostOwner_deletes() {
+        User commenter = user(1L, "mohammed", User.Role.USER);
+        User postOwner = user(4L, "post_owner", User.Role.USER);
+        Post post = postWithId(5L);
+        post.setAuthor(postOwner);
+        when(commentRepository.findById(10L))
+                .thenReturn(Optional.of(commentOwnedBy(10L, commenter, post)));
+        when(securityUtils.getCurrentUser()).thenReturn(postOwner);
+
+        commentService.deleteComment(10L);
+
+        verify(commentRepository).deleteById(10L);
+    }
+
 
     @Test
     @DisplayName("deleteComment throws ResourceNotFoundException when the comment does not exist")
