@@ -48,7 +48,9 @@
 </header>
 <hr class="border-t-2 border-ink">
 
-<div class="max-w-3xl mx-auto px-5"><main id="app"></main></div>
+<div class="max-w-3xl mx-auto px-5">
+    <main id="app"></main>
+</div>
 
 <footer class="text-center text-xs text-ink-soft py-10">
     Built to exercise a self-hosted REST API. Not a production frontend.
@@ -89,7 +91,7 @@
         throw new Error("Couldn't reach the API. Check the base URL above and that the backend is running.");
       }
 
-      if (res.status === 401) {
+      if (res.status === 401 && Auth.token) {
         Auth.clear();
         toast('Your session expired. Please sign in again.', 'error');
         goto('auth');
@@ -282,6 +284,7 @@
       try { post = await api(`/api/posts/${state.postId}`); }
       catch (e) { holder.innerHTML = `<div class="text-danger text-sm py-3">${esc(e.message)}</div>`; return; }
 
+      state.postAuthor = post.authorUsername;
       const canEdit = Auth.token && (Auth.username === post.authorUsername || Auth.role === 'ADMIN');
       holder.innerHTML = `
         <h2 class="font-serif text-3xl mt-2 mb-1">${esc(post.title)}</h2>
@@ -326,7 +329,7 @@
         if (!p.content.length) { box.innerHTML = '<div class="text-ink-soft text-sm">No comments yet.</div>'; return; }
         box.innerHTML = '';
         p.content.forEach(c => {
-          const canDelete = Auth.token && (Auth.username === c.authorUsername || Auth.role === 'ADMIN');
+          const canDelete = Auth.token && (Auth.username === c.authorUsername || Auth.username === state.postAuthor || Auth.role === 'ADMIN');
           const div = document.createElement('div');
           div.className = 'py-3 border-t border-rule';
           div.innerHTML = `

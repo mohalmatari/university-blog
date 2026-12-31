@@ -76,8 +76,10 @@ public class CommentService {
 
         boolean isOwner = comment.getAuthor().getId().equals(currentUser.getId());
         boolean isAdmin = currentUser.getRole() == User.Role.ADMIN;
+        boolean isPostOwner = !isOwner && !isAdmin
+                && comment.getPost().getAuthor().getId().equals(currentUser.getId());
 
-        if (!isOwner && !isAdmin) {
+        if (!isOwner && !isAdmin && !isPostOwner) {
             throw new AccessDeniedException("You are not allowed to delete this comment");
         }
 
